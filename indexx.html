@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width,
+                 initial-scale=1,
+                 viewport-fit=cover">
+
+  <title>guess what! 🎀</title>
+
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef6;
+      --card: #ffffffcc;
+      --yes: #ff3b7a;
+      --yesHover: #ff1f68;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+
+      background:
+        radial-gradient(
+          circle at top,
+          var(--bg2),
+          var(--bg1)
+        );
+
+      font-family:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      overflow-x: hidden;
+      overflow-y: auto;
+
+      padding: 16px;
+    }
+
+
+    /* ========================================
+       CONFETTI
+    ======================================== */
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+
+      width: 100vw;
+      height: 100vh;
+
+      pointer-events: none;
+      z-index: 99999;
+    }
+
+
+    /* ========================================
+       CARD
+    ======================================== */
+
+    .card {
+      width: min(720px, 92vw);
+
+      padding: 30px 22px;
+
+      background: var(--card);
+
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+
+      border-radius: 22px;
+
+      text-align: center;
+
+      box-shadow:
+        0 18px 60px rgba(0,0,0,.15);
+
+      position: relative;
+
+      overflow: visible;
+    }
+
+
+    /* ========================================
+       PAGES
+    ======================================== */
+
+    .page {
+      display: none;
+      animation: pageIn .45s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes pageIn {
+
+      from {
+        opacity: 0;
+        transform: scale(.94);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+    }
+
+
+    /* ========================================
+       HEADINGS
+    ======================================== */
+
+    h1 {
+      font-size:
+        clamp(26px, 7vw, 44px);
+
+      line-height: 1.2;
+
+      margin:
+        18px 0 22px;
+    }
+
+    .final-title {
+      font-size:
+        clamp(30px, 7vw, 48px);
+
+      line-height: 1.15;
+
+      margin: 10px 0;
+    }
+
+    .final-message {
+      font-size: 18px;
+
+      line-height: 1.5;
+
+      margin:
+        8px 0 18px;
+
+      opacity: .85;
+    }
+
+
+    /* ========================================
+       BUTTON AREA
+    ======================================== */
+
+    .button-zone {
+      position: relative;
+
+      width: min(520px, 92%);
+
+      height: 200px;
+
+      margin: 0 auto;
+
+      overflow: visible;
+
+      touch-action: manipulation;
+    }
+
+
+    /* ========================================
+       BUTTONS
+    ======================================== */
+
+    button {
+      position: absolute;
+
+      top: 50%;
+
+      padding:
+        16px 26px;
+
+      font-size: 18px;
+
+      font-weight: 800;
+
+      border: none;
+
+      border-radius: 999px;
+
+      cursor: pointer;
+
+      box-shadow:
+        0 10px 24px rgba(0,0,0,.14);
+
+      user-select: none;
+      -webkit-user-select: none;
+
+      -webkit-tap-highlight-color: transparent;
+
+      white-space: nowrap;
+
+      transition:
+        transform .18s ease,
+        background .12s ease;
+
+      touch-action: manipulation;
+    }
+
+
+    /* ========================================
+       YES BUTTON
+    ======================================== */
+
+    .yesBtn {
+      background: var(--yes);
+
+      color: white;
+
+      z-index: 5;
+
+      left: 25%;
+
+      transform:
+        translate(-50%, -50%);
+
+      transform-origin:
+        center center;
+    }
+
+    .yesBtn:hover {
+      background: var(--yesHover);
+    }
+
+
+    /* ========================================
+       NO BUTTON
+    ======================================== */
+
+    .noBtn {
+      background: #e5e7eb;
+
+      color: #111827;
+
+      z-index: 2;
+
+      left: 70%;
+
+      transform:
+        translate(-50%, -50%);
+    }
+
+
+    /* ========================================
+       HINT
+    ======================================== */
+
+    .hint {
+      margin-top: 5px;
+
+      font-size: 13px;
+
+      opacity: .7;
+
+      position: relative;
+
+      z-index: 10;
+    }
+
+
+    /* ========================================
+       ART
+    ======================================== */
+
+    .art {
+      width:
+        min(280px, 78vw);
+
+      max-height: 300px;
+
+      margin:
+        0 auto 8px;
+
+      display: block;
+
+      filter:
+        drop-shadow(
+          0 10px 14px rgba(0,0,0,.12)
+        );
+    }
+
+
+    /* ========================================
+       PAGE 2 SMALL TEXT
+    ======================================== */
+
+    .excited-text {
+      font-size: 15px;
+
+      opacity: .7;
+
+      margin-top: -10px;
+
+      margin-bottom: 8px;
+    }
+
+
+    /* ========================================
+       FINAL ART
+    ======================================== */
+
+    .final-art {
+      width:
+        min(430px, 90vw);
+
+      max-height: 340px;
+
+      overflow: visible;
+
+      margin: 0 auto 8px;
+    }
+
+
+    /* ========================================
+       MOBILE
+    ======================================== */
+
+    @media (max-width: 600px) {
+
+      body {
+        padding: 10px;
+      }
+
+      .card {
+        width: 96vw;
+
+        padding:
+          25px 12px;
+
+        border-radius: 20px;
+      }
+
+      .button-zone {
+        width: 100%;
+
+        height: 190px;
+      }
+
+      button {
+        padding:
+          15px 22px;
+
+        font-size: 17px;
+      }
+
+      .yesBtn {
+        left: 27%;
+      }
+
+      .noBtn {
+        left: 73%;
+      }
+
+      .art {
+        width:
+          min(250px, 75vw);
+      }
+
+      .final-art {
+        width:
+          min(390px, 94vw);
+
+        max-height: none;
+
+        height: auto;
+      }
+
+      .final-title {
+        font-size: clamp(28px, 8vw, 40px);
+      }
+
+      .final-message {
+        font-size: 16px;
+      }
+
+    }
+
+
+    /* ========================================
+       VERY SMALL PHONES
+    ======================================== */
+
+    @media (max-width: 380px) {
+
+      .card {
+        padding:
+          20px 8px;
+      }
+
+      .final-art {
+        width: 94vw;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      .final-title {
+        font-size: 27px;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+  <!-- ========================================
+       CONFETTI CANVAS
+  ======================================== -->
+
+  <canvas id="confettiCanvas"></canvas>
+
+
+  <main class="card">
+
+
+    <!-- ========================================
+         PAGE 1
+    ======================================== -->
+
+    <section
+      class="page active"
+      id="page1">
+
+      <h1>
+        Wanna see what I made??? 👀
+      </h1>
+
+
+      <section
+        class="button-zone"
+        id="zone1">
+
+        <button
+          class="yesBtn"
+          id="yes1">
+
+          Yes
+
+        </button>
+
+
+        <button
+          class="noBtn"
+          id="no1">
+
+          No
+
+        </button>
+
+      </section>
+
+
+      <div class="hint">
+
+        I know you wont say "NO"
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ========================================
+         PAGE 2
+    ======================================== -->
+
+    <section
+      class="page"
+      id="page2">
+
+
+      <!-- CUTE SISTER -->
+
+      <svg
+        class="art"
+        viewBox="0 0 320 300"
+        xmlns="http://www.w3.org/2000/svg">
+
+
+        <!-- Hair behind head -->
+
+        <circle
+          cx="160"
+          cy="105"
+          r="72"
+          fill="#3b2418"/>
+
+
+        <!-- Hair sides -->
+
+        <path
+          d="M90 105
+             C70 145 80 205 105 220
+             L125 185
+             L110 135 Z"
+          fill="#3b2418"/>
+
+
+        <path
+          d="M230 105
+             C250 145 240 205 215 220
+             L195 185
+             L210 135 Z"
+          fill="#3b2418"/>
+
+
+        <!-- Face -->
+
+        <circle
+          cx="160"
+          cy="115"
+          r="58"
+          fill="#f6c7a5"/>
+
+
+        <!-- Hair on forehead -->
+
+        <path
+          d="M105 100
+             C105 55 140 35 175 45
+             C210 50 220 75 215 105
+             C195 85 180 78 160 78
+             C140 78 125 88 105 100Z"
+          fill="#3b2418"/>
+
+
+        <!-- Eyes -->
+
+        <circle
+          cx="140"
+          cy="120"
+          r="5"
+          fill="#2b1b14"/>
+
+        <circle
+          cx="180"
+          cy="120"
+          r="5"
+          fill="#2b1b14"/>
+
+
+        <!-- Blush -->
+
+        <circle
+          cx="125"
+          cy="140"
+          r="9"
+          fill="#f49aaa"
+          opacity=".45"/>
+
+        <circle
+          cx="195"
+          cy="140"
+          r="9"
+          fill="#f49aaa"
+          opacity=".45"/>
+
+
+        <!-- Smile -->
+
+        <path
+          d="M148 145
+             Q160 155 172 145"
+          fill="none"
+          stroke="#8b4050"
+          stroke-width="3"
+          stroke-linecap="round"/>
+
+
+        <!-- Neck -->
+
+        <rect
+          x="147"
+          y="165"
+          width="26"
+          height="30"
+          rx="10"
+          fill="#f6c7a5"/>
+
+
+        <!-- Dress -->
+
+        <path
+          d="M120 185
+             Q160 170 200 185
+             L225 275
+             L95 275
+             Z"
+          fill="#ff8fb3"/>
+
+
+        <!-- Dress collar -->
+
+        <path
+          d="M145 180
+             L160 205
+             L175 180"
+          fill="#ffd1df"/>
+
+
+        <!-- Left arm -->
+
+        <path
+          d="M115 195
+             C90 210 85 235 105 250"
+          fill="none"
+          stroke="#f6c7a5"
+          stroke-width="18"
+          stroke-linecap="round"/>
+
+
+        <!-- Right arm -->
+
+        <path
+          d="M205 195
+             C230 210 235 235 215 250"
+          fill="none"
+          stroke="#f6c7a5"
+          stroke-width="18"
+          stroke-linecap="round"/>
+
+
+        <!-- Rakhi -->
+
+        <circle
+          cx="160"
+          cy="235"
+          r="15"
+          fill="#ff4d7d"/>
+
+        <circle
+          cx="160"
+          cy="235"
+          r="7"
+          fill="#ffd166"/>
+
+
+        <!-- Threads -->
+
+        <path
+          d="M145 235
+             L105 250"
+          stroke="#ff4d7d"
+          stroke-width="4"
+          stroke-linecap="round"/>
+
+        <path
+          d="M175 235
+             L215 250"
+          stroke="#ff4d7d"
+          stroke-width="4"
+          stroke-linecap="round"/>
+
+
+        <!-- Heart -->
+
+        <path
+          d="M245 65
+             C245 55 257 50 263 59
+             C269 50 281 55 281 65
+             C281 78 263 87 263 87
+             C263 87 245 78 245 65Z"
+          fill="#ff4d7d"/>
+
+      </svg>
+
+
+      <h1>
+        You excited!? 👀
+      </h1>
+
+
+      <div class="excited-text">
+
+       I have something for you... ❤️
+
+      </div>
+
+
+      <section
+        class="button-zone"
+        id="zone2">
+
+
+        <button
+          class="yesBtn"
+          id="yes2">
+
+          Yes
+
+        </button>
+
+
+        <button
+          class="noBtn"
+          id="no2">
+
+          No
+
+        </button>
+
+      </section>
+
+
+      <div class="hint">
+
+        i know you're excited!!!!
+
+      </div>
+
+    </section>
+
+
+
+    <!-- ========================================
+         PAGE 3
+         FINAL SURPRISE
+    ======================================== -->
+
+    <section
+      class="page"
+      id="page3">
+
+
+      <!-- ====================================
+           SISTER + BROTHER
+      ==================================== -->
+
+      <svg
+        class="art final-art"
+        viewBox="0 0 400 320"
+        xmlns="http://www.w3.org/2000/svg">
+
+
+        <!-- ====================================
+             BROTHER
+        ==================================== -->
+
+        <!-- Brother hair -->
+
+        <circle
+          cx="275"
+          cy="100"
+          r="62"
+          fill="#2d211c"/>
+
+
+        <!-- Brother face -->
+
+        <circle
+          cx="275"
+          cy="110"
+          r="52"
+          fill="#f3c29f"/>
+
+
+        <!-- Brother hair front -->
+
+        <path
+          d="M225 100
+             C225 60 250 42 280 45
+             C315 47 330 72 325 103
+             C308 82 288 77 268 82
+             C250 86 238 94 225 100Z"
+          fill="#2d211c"/>
+
+
+        <!-- Brother eyes -->
+
+        <circle
+          cx="258"
+          cy="112"
+          r="5"
+          fill="#2b1b14"/>
+
+        <circle
+          cx="292"
+          cy="112"
+          r="5"
+          fill="#2b1b14"/>
+
+
+        <!-- Brother smile -->
+
+        <path
+          d="M262 134
+             Q275 144 288 134"
+          fill="none"
+          stroke="#8b4050"
+          stroke-width="3"
+          stroke-linecap="round"/>
+
+
+        <!-- Brother body -->
+
+        <path
+          d="M235 165
+             Q275 145 315 165
+             L350 300
+             L195 300
+             Z"
+          fill="#8ecae6"/>
+
+
+
+        <!-- ====================================
+             SISTER
+        ==================================== -->
+
+        <!-- Sister hair -->
+
+        <circle
+          cx="105"
+          cy="95"
+          r="68"
+          fill="#3b2418"/>
+
+
+        <!-- Sister face -->
+
+        <circle
+          cx="105"
+          cy="110"
+          r="52"
+          fill="#f6c7a5"/>
+
+
+        <!-- Sister front hair -->
+
+        <path
+          d="M55 100
+             C55 60 80 40 110 45
+             C140 48 160 70 155 105
+             C135 82 120 78 100 80
+             C82 82 70 92 55 100Z"
+          fill="#3b2418"/>
+
+
+        <!-- Sister eyes -->
+
+        <circle
+          cx="88"
+          cy="112"
+          r="5"
+          fill="#2b1b14"/>
+
+        <circle
+          cx="122"
+          cy="112"
+          r="5"
+          fill="#2b1b14"/>
+
+
+        <!-- Sister smile -->
+
+        <path
+          d="M95 135
+             Q105 143 116 135"
+          fill="none"
+          stroke="#8b4050"
+          stroke-width="3"
+          stroke-linecap="round"/>
+
+
+        <!-- Sister body -->
+
+        <path
+          d="M70 165
+             Q105 150 140 165
+             L160 300
+             L45 300
+             Z"
+          fill="#ff8fb3"/>
+
+
+
+        <!-- ====================================
+             SISTER ARM
+        ==================================== -->
+
+        <path
+          d="M130 190
+             C160 200 190 215 230 205"
+          fill="none"
+          stroke="#f6c7a5"
+          stroke-width="18"
+          stroke-linecap="round"/>
+
+
+        <!-- Sister hand -->
+
+        <circle
+          cx="230"
+          cy="205"
+          r="10"
+          fill="#f6c7a5"/>
+
+
+
+        <!-- ====================================
+             BROTHER ARM
+        ==================================== -->
+
+        <path
+          d="M235 205
+             C210 220 180 225 150 215"
+          fill="none"
+          stroke="#f3c29f"
+          stroke-width="18"
+          stroke-linecap="round"/>
+
+
+
+        <!-- ====================================
+             RAKHI
+        ==================================== -->
+
+        <circle
+          cx="195"
+          cy="216"
+          r="14"
+          fill="#ff4d7d"/>
+
+
+        <circle
+          cx="195"
+          cy="216"
+          r="7"
+          fill="#ffd166"/>
+
+
+        <!-- Decorative dots -->
+
+        <circle
+          cx="195"
+          cy="202"
+          r="3"
+          fill="#ff4d7d"/>
+
+        <circle
+          cx="195"
+          cy="230"
+          r="3"
+          fill="#ff4d7d"/>
+
+
+        <!-- Rakhi threads -->
+
+        <path
+          d="M181 216
+             C168 209 157 210 147 215"
+          fill="none"
+          stroke="#ff4d7d"
+          stroke-width="4"
+          stroke-linecap="round"/>
+
+
+        <path
+          d="M209 216
+             C220 209 231 205 241 208"
+          fill="none"
+          stroke="#ff4d7d"
+          stroke-width="4"
+          stroke-linecap="round"/>
+
+
+
+        <!-- ====================================
+             LITTLE HEART
+        ==================================== -->
+
+        <path
+          d="M175 65
+             C175 55 187 50 193 59
+             C199 50 211 55 211 65
+             C211 78 193 87 193 87
+             C193 87 175 78 175 65Z"
+          fill="#ff4d7d"/>
+
+      </svg>
+
+
+
+      <h2 class="final-title">
+
+        Happy Raksha Bandhan! 🎀
+
+      </h2>
+
+
+    
+
+    </section>
+
+
+  </main>
+
+
+
+  <script>
+
+
+    /* ========================================
+       PAGE ELEMENTS
+    ======================================== */
+
+    const page1 =
+      document.getElementById("page1");
+
+    const page2 =
+      document.getElementById("page2");
+
+    const page3 =
+      document.getElementById("page3");
+
+
+
+    /* ========================================
+       PAGE 1 BUTTONS
+    ======================================== */
+
+    const zone1 =
+      document.getElementById("zone1");
+
+    const yes1 =
+      document.getElementById("yes1");
+
+    const no1 =
+      document.getElementById("no1");
+
+
+
+    /* ========================================
+       PAGE 2 BUTTONS
+    ======================================== */
+
+    const yes2 =
+      document.getElementById("yes2");
+
+    const no2 =
+      document.getElementById("no2");
+
+
+
+    /* ========================================
+       TOUCH DETECTION
+    ======================================== */
+
+    const isTouchDevice =
+      window.matchMedia(
+        "(pointer: coarse)"
+      ).matches;
+
+
+
+    /* ========================================
+       CONFETTI
+    ======================================== */
+
+    const confettiCanvas =
+      document.getElementById(
+        "confettiCanvas"
+      );
+
+
+    function resizeConfettiCanvas() {
+
+      const dpr =
+        Math.max(
+          1,
+          window.devicePixelRatio || 1
+        );
+
+
+      confettiCanvas.width =
+        Math.floor(
+          window.innerWidth * dpr
+        );
+
+
+      confettiCanvas.height =
+        Math.floor(
+          window.innerHeight * dpr
+        );
+
+
+      confettiCanvas.style.width =
+        "100vw";
+
+
+      confettiCanvas.style.height =
+        "100vh";
+    }
+
+
+    resizeConfettiCanvas();
+
+
+    window.addEventListener(
+      "resize",
+      resizeConfettiCanvas
+    );
+
+
+    window.addEventListener(
+      "orientationchange",
+      function() {
+
+        setTimeout(
+          resizeConfettiCanvas,
+          150
+        );
+
+      }
+    );
+
+
+    const confettiInstance =
+      confetti.create(
+        confettiCanvas,
+        {
+          resize: false,
+          useWorker: true
+        }
+      );
+
+
+    function fullScreenConfetti() {
+
+      const end =
+        Date.now() + 1800;
+
+
+      (function frame() {
+
+        confettiInstance({
+
+          particleCount: 12,
+
+          spread: 90,
+
+          startVelocity: 45,
+
+          ticks: 180,
+
+          origin: {
+            x: Math.random(),
+            y: Math.random() * .3
+          }
+
+        });
+
+
+        if (Date.now() < end) {
+
+          requestAnimationFrame(frame);
+
+        }
+
+      })();
+
+
+      setTimeout(
+        function() {
+
+          confettiInstance({
+
+            particleCount: 300,
+
+            spread: 140,
+
+            startVelocity: 60,
+
+            ticks: 220,
+
+            origin: {
+              x: .5,
+              y: .55
+            }
+
+          });
+
+        },
+        300
+      );
+
+    }
+
+
+
+    /* ========================================
+       PAGE SWITCHING
+    ======================================== */
+
+    function showPage(page) {
+
+      page1.classList.remove("active");
+
+      page2.classList.remove("active");
+
+      page3.classList.remove("active");
+
+
+      page.classList.add("active");
+
+
+      window.scrollTo(0, 0);
+
+    }
+
+
+
+    /* ========================================
+       PAGE 1
+       NO BUTTON
+    ======================================== */
+
+    let noAttempts = 0;
+
+
+    function moveNo1() {
+
+      noAttempts++;
+
+
+      /*
+        On mobile, after 4 attempts
+        the No button disappears.
+      */
+
+      if (
+        isTouchDevice &&
+        noAttempts >= 4
+      ) {
+
+        no1.style.opacity = "0";
+
+        no1.style.pointerEvents = "none";
+
+
+        setTimeout(
+          function() {
+
+            no1.style.display = "none";
+
+          },
+          250
+        );
+
+
+        return;
+      }
+
+
+      const zone =
+        zone1.getBoundingClientRect();
+
+
+      const button =
+        no1.getBoundingClientRect();
+
+
+      const maxX =
+        Math.max(
+          0,
+          zone.width - button.width
+        );
+
+
+      const maxY =
+        Math.max(
+          0,
+          zone.height - button.height
+        );
+
+
+      const randomX =
+        Math.random() * maxX;
+
+
+      const randomY =
+        Math.random() * maxY;
+
+
+      no1.style.left =
+        randomX + "px";
+
+
+      no1.style.top =
+        randomY + "px";
+
+
+      no1.style.transform =
+        "none";
+
+    }
+
+
+
+    /* ========================================
+       PAGE 1 DESKTOP
+       CURSOR NEAR NO → NO RUNS
+    ======================================== */
+
+    if (!isTouchDevice) {
+
+      zone1.addEventListener(
+        "pointermove",
+        function(e) {
+
+          const button =
+            no1.getBoundingClientRect();
+
+
+          const distance =
+            Math.hypot(
+
+              (button.left +
+               button.width / 2)
+               - e.clientX,
+
+              (button.top +
+               button.height / 2)
+               - e.clientY
+
+            );
+
+
+          if (distance < 140) {
+
+            moveNo1();
+
+          }
+
+        }
+      );
+
+    }
+
+
+
+    /* ========================================
+       PAGE 1 MOBILE
+       TAP NO → RUNS AWAY
+    ======================================== */
+
+    no1.addEventListener(
+      "pointerdown",
+      function(e) {
+
+        if (isTouchDevice) {
+
+          e.preventDefault();
+
+          moveNo1();
+
+        }
+
+      }
+    );
+
+
+
+    /* ========================================
+       PAGE 1 DESKTOP NO CLICK
+    ======================================== */
+
+    no1.addEventListener(
+      "click",
+      function(e) {
+
+        if (!isTouchDevice) {
+
+          e.preventDefault();
+
+          moveNo1();
+
+        }
+
+      }
+    );
+
+
+
+    /* ========================================
+       PAGE 1 YES
+       → PAGE 2
+    ======================================== */
+
+    yes1.addEventListener(
+      "click",
+      function() {
+
+        showPage(page2);
+
+      }
+    );
+
+
+
+    /* ========================================
+       PAGE 2
+       YES GROWTH
+    ======================================== */
+
+    let yesScale = 1;
+
+
+    function growYes() {
+
+      yesScale += .45;
+
+
+      yes2.style.transform =
+        `translate(-50%, -50%)
+         scale(${yesScale})`;
+
+
+      const rect =
+        yes2.getBoundingClientRect();
+
+
+      const screenWidth =
+        window.innerWidth;
+
+
+      const screenHeight =
+        window.innerHeight;
+
+
+      if (
+        rect.width >= screenWidth &&
+        rect.height >= screenHeight
+      ) {
+
+        no2.style.display =
+          "none";
+
+      }
+
+    }
+
+
+
+    /* ========================================
+       PAGE 2
+       NO → YES GROWS
+    ======================================== */
+
+    no2.addEventListener(
+      "click",
+      function(e) {
+
+        e.preventDefault();
+
+        growYes();
+
+      }
+    );
+
+
+
+    /* ========================================
+       PAGE 2
+       YES → FINAL PAGE
+    ======================================== */
+
+    yes2.addEventListener(
+      "click",
+      function() {
+
+        showPage(page3);
+
+        resizeConfettiCanvas();
+
+        fullScreenConfetti();
+
+      }
+    );
+
+
+  </script>
+
+</body>
+
+</html>
